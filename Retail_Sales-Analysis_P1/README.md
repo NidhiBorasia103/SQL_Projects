@@ -1,218 +1,200 @@
-# Retail Sales Analysis SQL Project
+# Retail Sales Analysis | SQL Server
 
 ## Project Overview
 
-**Project Title**: Retail Sales Analysis  
-**Level**: Beginner  
-**Database**: `SQL_Project_P1`
+This project explores retail sales data using Microsoft SQL Server to identify sales trends, evaluate product category performance, and understand customer purchasing patterns.
 
-This project is designed to demonstrate SQL skills and techniques typically used by data analysts to explore, clean, and analyze retail sales data. The project involves setting up a retail sales database, performing exploratory data analysis (EDA), and answering specific business questions through SQL queries. 
+The goal is to demonstrate practical SQL skills by cleaning and validating data, performing exploratory data analysis (EDA), answering business questions, and translating query results into meaningful business insights.
 
-## Objectives
+**Database:** `SQL_Project_P1`  
+**Table:** `dbo.retail_sales`  
+**Tools:** Microsoft SQL Server, SQL Server Management Studio (SSMS), GitHub
 
-1. **Set up a retail sales database**: Create and populate a retail sales database with the provided sales data.
-2. **Data Cleaning**: Identify and remove any records with missing or null values.
-3. **Exploratory Data Analysis (EDA)**: Perform basic exploratory data analysis to understand the dataset.
-4. **Business Analysis**: Use SQL to answer specific business questions and derive insights from the sales data.
+## Business Objectives
 
-**Tools & Technologies:** SQL Server, SSMS, GitHub.
-**Skills Demonstrated:** Data cleaning, aggregation, joins, CTEs, window functions and date functions.
-**Key Business Insights:** Actual findings from your query results.
-**How to Run:** Instructions for importing the CSV and executing the SQL script.
+- Assess overall retail sales performance.
+- Identify the highest-revenue product categories.
+- Analyze monthly and yearly sales trends.
+- Understand purchasing patterns across customer demographics.
+- Evaluate sales performance by gender and time of day.
+- Identify high-value transactions and customers.
+- Calculate revenue contribution and year-over-year growth.
+
+## Dataset Description
+
+The dataset contains retail transaction records with information about sales, customers, product categories, and transaction dates.
+
+| Column | Description |
+|---|---|
+| transactions_id | Unique transaction identifier |
+| sale_date | Date of the transaction |
+| sale_time | Time of the transaction |
+| customer_id | Customer identifier |
+| gender | Customer gender |
+| age | Customer age |
+| category | Product category |
+| quantity | Number of items purchased |
+| price_per_unit | Selling price per item |
+| cogs | Cost of goods sold |
+| total_sale | Total transaction amount |
+
+**Data preparation summary:**
+- Original dataset: 2,000 records.
+- Records retained after removing incomplete records: 1,987.
+- Incomplete records removed: 13.
+- Final dataset contains no NULL values.
+- Transaction IDs were checked for duplicates and established as the primary key.
+- Date range: January 1, 2022 – December 31, 2023.
 
 ## Project Structure
 
-### 1. Database Setup
-
-- **Database Creation**: The project starts by creating a database named `SQL_Project_P1`.
-- **Table Creation**: A table named `retail_sales` is created to store the sales data. The table structure includes columns for transaction ID, sale date, sale time, customer ID, gender, age, product category, quantity sold, price per unit, cost of goods sold (COGS), and total sale amount.
-
-```sql
-CREATE DATABASE SQL_Project_P1;
-
-CREATE TABLE retail_sales
-(
-   transactions_id INT PRIMARY KEY,	
-sale_date DATE,	 
-sale_time TIME,	
-customer_id	INT,
-gender	VARCHAR(15),
-age	INT,
-category VARCHAR(15),	
-quantity	INT,
-price_per_unit FLOAT,	
-cogs	FLOAT,
-total_sale FLOAT
-);
+```text
+Retail_Sales-Analysis_P1/
+│
+├── 01_Retail_Sales_Analysis.sql
+├── 02_Data_Quality_Checks.sql
+├── 03_Exploratory_Data_Analysis.sql
+├── README.md
+└── SQL - Retail Sales Analysis_utf .csv
 ```
 
-### 2. Data Exploration & Cleaning
+## SQL Analysis
 
-- **Record Count**: Determine the total number of records in the dataset.
-- **Customer Count**: Find out how many unique customers are in the dataset.
-- **Category Count**: Identify all unique product categories in the dataset.
-- **Null Value Check**: Check for any null values in the dataset and delete records with missing data.
+### 1. Main Retail Sales Analysis
 
-```sql
-SELECT COUNT(*) FROM retail_sales;
-SELECT COUNT(DISTINCT customer_id) FROM retail_sales;
-SELECT DISTINCT category FROM retail_sales;
+The main SQL analysis covers business questions such as:
 
-SELECT * FROM retail_sales
-WHERE transactions_id IS NULL OR sale_date IS NULL OR sale_time IS NULL  OR customer_id IS NULL OR  gender IS NULL OR    age IS NULL
-OR    category IS NULL OR    quantity IS NULL OR    price_per_unit IS NULL OR    cogs IS NULL OR  total_sale IS NULL
+- Retrieve transactions for a specific date.
+- Identify clothing transactions with quantities greater than two.
+- Calculate total sales by product category.
+- Find the average age of customers purchasing beauty products.
+- Identify transactions exceeding a specified sales amount.
+- Analyze transaction counts by gender and category.
+- Identify the best-performing month based on average transaction value.
+- Find the top five customers by total sales.
+- Calculate unique customers by product category.
+- Group transactions into morning, afternoon, and evening shifts.
 
-DELETE FROM retail_sales
-WHERE transactions_id IS NULL OR sale_date IS NULL OR sale_time IS NULL  OR customer_id IS NULL OR  gender IS NULL OR    age IS NULL
-OR    category IS NULL OR    quantity IS NULL OR    price_per_unit IS NULL OR    cogs IS NULL OR  total_sale IS NULL
-  
-```
+### 2. Data Quality Checks
 
-### 3. Data Analysis & Findings
+Data quality checks were performed to improve the reliability of the analysis.
 
-The following SQL queries were developed to answer specific business questions:
+The checks included:
 
-1. **Write a SQL query to retrieve all columns for sales made on '2022-11-05**:
-```sql
-SELECT *
-FROM retail_sales
-WHERE sale_date = '2022-11-05';
-```
+- Identifying missing values.
+- Checking for duplicate transaction IDs.
+- Validating numeric values such as age, quantity, selling price, COGS, and total sales.
+- Checking whether total sales matched quantity multiplied by price per unit.
+- Establishing a primary key on `transactions_id`.
 
-2. **Write a SQL query to retrieve all transactions where the category is 'Clothing' and the quantity sold is more than 2 in the month of Nov-2022**:
-```sql
-SELECT *
-FROM retail_sales
-WHERE category = 'Clothing'
-    AND sale_date >= '2022-11-01'
-    AND sale_date < '2022-12-01'
-    AND quantity > 2;
-```
+The final table passed the checks performed, with no missing values, duplicate transaction IDs, invalid numeric values, or sales calculation mismatches detected.
 
-3. **Write a SQL query to calculate the total sales (total_sale) for each category.**:
-```sql
-SELECT
-category,
-SUM(total_sale) AS totalsales,
-COUNT(*) AS total_order
-FROM retail_sales
-GROUP BY category
-```
+### 3. Exploratory Data Analysis (EDA)
 
-4. **Write a SQL query to find the average age of customers who purchased items from the 'Beauty' category.**:
-```sql
-SELECT
-ROUND(AVG(age), 2) AS avgAge
-FROM retail_sales
-WHERE category = 'Beauty'
-```
+Additional analysis was performed to explore the dataset in more detail.
 
-5. **Write a SQL query to find all transactions where the total_sale is greater than 1000.**:
-```sql
-SELECT * FROM retail_sales
-WHERE
-total_sale > 1000
-```
+Key areas included:
 
-6. **Write a SQL query to find the total number of transactions (transaction_id) made by each gender in each category.**:
-```sql
-SELECT 
-category,
-gender,
-COUNT(transactions_id) AS totaltransaction 
-FROM retail_sales
-GROUP BY category , gender
-```
+- Overall sales performance.
+- Sales by product category.
+- Monthly and yearly revenue trends.
+- Year-over-year revenue growth.
+- Sales by gender and age group.
+- Sales by gender and product category.
+- Top customers by revenue and average transaction value.
+- Sales performance by time of day.
+- Quantity sold and average selling price by category.
+- Daily sales performance.
+- Revenue contribution by product category.
+- Highest and lowest revenue months.
+- Cumulative monthly revenue.
+- Transactions above the overall average transaction value.
 
-7. **Write a SQL query to calculate the average sale for each month. Find out best selling month in each year**:
-```sql
-WITH MonthlySales AS
-(
-SELECT
-    YEAR(sale_date) AS each_year,
-    MONTH(sale_date) AS each_month,
-    AVG(total_sale) AS avgsales
-    FROM retail_sales
-    GROUP BY YEAR(sale_date), MONTH(sale_date)
-    ),
+## Key Business Insights
 
-RankedSales AS
-(
-SELECT *,
-RANK() OVER(
-PARTITION BY each_year
-ORDER BY avgsales DESC
-) AS sales_rank
-FROM MonthlySales
-)
+The following insights were identified from the SQL analysis:
 
-SELECT each_year ,
-each_month ,
-avgsales
-FROM RankedSales
-WHERE sales_rank = 1
-ORDER BY each_year;
+### Overall Performance
 
-```
+- Total revenue was **$908,230**.
+- The dataset contained **1,987 transactions**.
+- A total of **4,995 items** were sold.
+- Average transaction value was approximately **$457.09**.
 
-8. **Write a SQL query to find the top 5 customers based on the highest total sales**:
-```sql
-SELECT 
-TOP 5
-customer_id,
-SUM(total_sale) AS totalsales
-FROM retail_sales
-GROUP BY customer_id
-ORDER BY totalsales DESC
-```
+### Product Category Performance
 
-9. **Write a SQL query to find the number of unique customers who purchased items from each category.**:
-```sql
-SELECT
-category,
-COUNT (DISTINCT customer_id)
-FROM
-retail_sales
-GROUP BY category;
-```
+| Category | Revenue | Revenue Contribution |
+|---|---:|---:|
+| Electronics | $311,445 | 34.29% |
+| Clothing | $309,995 | 34.13% |
+| Beauty | $286,790 | 31.58% |
 
-10. **Write a SQL query to create each shift and number of orders (Example Morning <12, Afternoon Between 12 & 17, Evening >17)**:
-```sql
-WITH hourlySale 
-AS 
-(
-SELECT * ,
-CASE 
-    WHEN DATEPART(HOUR , sale_time) < 12 THEN 'Morning'
-    WHEN DATEPART(HOUR, sale_time) BETWEEN 12 AND 17 THEN 'Afternoon' 
-    ELSE 'Evening' 
-END as Shift
-FROM retail_sales
-)
-SELECT
-shift,
-COUNT(*) AS totalorders
-FROM hourlySale
-GROUP BY Shift
-ORDER BY totalorders DESC;
-```
+- Electronics generated the highest revenue.
+- Clothing recorded the highest quantity sold, with 1,780 items.
+- Beauty had the highest average selling price per unit.
+- Revenue was distributed relatively evenly across the three categories.
 
-## Findings
+### Yearly Sales Performance
 
-- **Customer Demographics**: The dataset includes customers from various age groups, with sales distributed across different categories such as Clothing and Beauty.
-- **High-Value Transactions**: Several transactions had a total sale amount greater than 1000, indicating premium purchases.
-- **Sales Trends**: Monthly analysis shows variations in sales, helping identify peak seasons.
-- **Customer Insights**: The analysis identifies the top-spending customers and the most popular product categories.
+| Year | Transactions | Revenue |
+|---|---:|---:|
+| 2022 | 966 | $449,335 |
+| 2023 | 1,021 | $458,895 |
 
-## Reports
+- Revenue increased by **$9,560 (2.13%)** in 2023 compared with 2022.
+- Transaction volume also increased.
+- Average transaction value decreased from approximately $465.15 to $449.46.
 
-- **Sales Summary**: A detailed report summarizing total sales, customer demographics, and category performance.
-- **Trend Analysis**: Insights into sales trends across different months and shifts.
-- **Customer Insights**: Reports on top customers and unique customer counts per category.
+### Customer Analysis
+
+- Female customers generated $463,110 in revenue.
+- Male customers generated $445,120 in revenue.
+- Customers aged 50 and above contributed the highest total revenue among the age groups analyzed.
+- Customers under 20 had the highest average transaction value, but the lowest total revenue among the age groups.
+
+### Sales Timing
+
+- Evening transactions generated the highest revenue at $390,065.
+- Afternoon transactions generated the lowest total revenue at $79,400.
+- Afternoon transactions had the highest average transaction value.
+
+### Monthly Trends
+
+- December 2022 recorded the highest monthly revenue at $71,880.
+- February 2022 recorded the lowest monthly revenue at $16,110.
+- September to December showed relatively strong revenue in both years.
+
+## SQL Skills Demonstrated
+
+- SELECT, WHERE, ORDER BY
+- GROUP BY and HAVING
+- Aggregate functions: SUM, AVG, COUNT, MIN, MAX
+- CASE statements
+- Date functions: YEAR, MONTH, DATEPART
+- Common Table Expressions (CTEs)
+- Window functions: RANK, LAG, SUM OVER
+- Subqueries
+- Data cleaning and validation
+- Primary key constraints
+- Business analysis and interpretation
+
+## How to Run the Project
+
+1. Install Microsoft SQL Server and SQL Server Management Studio (SSMS).
+2. Clone or download this GitHub repository.
+3. Open SSMS and connect to your SQL Server instance.
+4. Create the database named `SQL_Project_P1`.
+5. Import the provided CSV file into a table named `dbo.retail_sales`, using the column definitions documented in the project.
+6. Execute the SQL files in the following order:
+   - `01_Retail_Sales_Analysis.sql`
+   - `02_Data_Quality_Checks.sql`
+   - `03_Exploratory_Data_Analysis.sql`
+7. Review the query results and business insights.
 
 ## Conclusion
 
-This project serves as a comprehensive introduction to SQL for data analysts, covering database setup, data cleaning, exploratory data analysis, and business-driven SQL queries. The findings from this project can help drive business decisions by understanding sales patterns, customer behavior, and product performance.
+This project demonstrates how SQL can be used to prepare, validate, explore, and analyze retail transaction data.
 
+Through data quality checks and exploratory analysis, the project identifies important patterns in revenue, product categories, customer demographics, and transaction timing.
 
-
+The project strengthened practical SQL skills and demonstrated how data analysis can support business understanding and data-driven decision-making.
