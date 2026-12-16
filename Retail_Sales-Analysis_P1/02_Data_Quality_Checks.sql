@@ -83,3 +83,6 @@ SELECT
     quantity * price_per_unit AS CalculatedSale
 FROM dbo.retail_sales
 WHERE ABS(total_sale - (quantity * price_per_unit)) > 0.01;
+
+
+
